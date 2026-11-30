@@ -36,4 +36,3 @@ jobs:
           path: data/stt-ai-usage-claude-portatil-windows.zip
           if-no-files-found: error
           retention-days: 30
-

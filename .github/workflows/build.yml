@@ -78,4 +78,3 @@ jobs:
         with:
           persist-credentials: false
       - run: docker build --file infrastructure/docker/app.Dockerfile --tag stt-ai-usage:ci .
-
