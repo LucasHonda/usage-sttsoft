@@ -5,7 +5,7 @@
 @media(max-width:370px) and (max-height:760px){.instrument{gap:9px;padding-top:10px}.dial-face{max-width:135px}.chart{height:75px}.dial-caption{font-size:7px}.total-number{font-size:38px}.limits-grid{margin-top:7px}.footer-note{margin-top:6px}}
 .instrument>header,.instrument>.connection,.instrument>.dials,.instrument>.total-section,.instrument>.history-section,.instrument>.limits-section,.instrument>footer{transform:translate(var(--shift-x,0px),var(--shift-y,0px))}
 .provider-collector-state{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px;font-size:7px;line-height:1.2;letter-spacing:.4px;color:#91a1b4}.provider-collector-state i{width:4px;height:4px;border-radius:50%;background:currentColor}.provider-collector-state.online,.agent-state.online{color:#36d9a0}.agent-state{font-size:10px;color:#a6b5c5}.agent-state.offline{color:#ddad74}.collector-names{overflow-wrap:break-word}
-@media(max-width:480px){.instrument{gap:10px}.dial-face{max-width:145px}.total-section{padding:8px 12px}.total-number{margin-bottom:4px}.chart{height:90px}}
+@media(max-width:480px){.instrument{gap:8px}.dial-face{max-width:145px}.total-section{padding:8px 12px}.total-number{margin-bottom:4px}.chart{height:90px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}@supports(padding:max(0px)){.instrument{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}}
 /* Desk monitor in landscape, including Chrome's visible address/navigation bars. */
 @media(orientation:landscape) and (min-width:640px) and (max-height:600px){

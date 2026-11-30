@@ -54,4 +54,4 @@ O notebook corporativo conectou usando Node 24 com `--use-system-ca`, mantendo a
 
 Corrigido para considerar todos os agentes não revogados, com estado por provedor abaixo de cada mostrador, contagem dos online e nomes/estados no rodapé. Nas configurações: Online, Sem sinal, Aguardando conexão e Revogado. Sem heartbeat durante 90 segundos o estado fica sem sinal; chave ainda não utilizada fica aguardando. Esse estado indica o coletor, não uma geração Claude/Codex em execução.
 
-20 testes de lógica/integração e 16 Playwright passaram, incluindo notebook online com primeiro PC offline e regressões dos layouts horizontal/vertical. Typecheck, build e revisão independente passaram. Release: `/data/apps/stt-ai-usage/releases/20261130-collector-status`.
+20 testes de lógica/integração e 17 Playwright passaram, incluindo notebook online com primeiro PC offline e regressões dos layouts horizontal/vertical. Typecheck, build e revisão independente passaram. Release: `/data/apps/stt-ai-usage/releases/20261130-collector-status`.
