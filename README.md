@@ -24,6 +24,16 @@ Entrada inclui cache; saída inclui raciocínio quando disponível. Cache e raci
 
 ## Desenvolvimento e testes
 
+## GitHub Actions
+
+`Build e testes` executa testes e build com Node 22/24 no Linux e Node 24 no Windows, testes de navegador Chromium e build da imagem Docker. O build compilado fica disponível no artefato `stt-ai-usage-build` por 14 dias.
+
+`Gerar ZIP do coletor` gera `stt-ai-usage-claude-portatil-windows.zip` em um Windows limpo, sem configurações, chaves ou histórico local. Para baixar: abra **Actions → Gerar ZIP do coletor → execução concluída → Artifacts → stt-ai-usage-claude-portatil-windows**. O download do GitHub contém o ZIP do coletor. Os artefatos ficam disponíveis por 30 dias e exigem login no GitHub.
+
+As duas workflows executam em pushes e pull requests. Para gerar novamente sem mudar código, use **Run workflow** na página da Action. Não há deploy automático no NAS.
+
+## Ambiente local
+
 Node.js **22.19+** na linha 22 LTS (usa `node:sqlite`). PowerShell 7 no Windows.
 
 ```powershell
