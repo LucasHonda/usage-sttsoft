@@ -15,13 +15,13 @@ function Logo(){return <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 
 function Dial({provider,snapshot,now}:{provider:Provider;snapshot:Snapshot;now:number}){
  const l=snapshot.limits.find(l=>l.provider===provider&&l.kind==='primary'),fresh=!!validLimit(l,now),goal=snapshot.settings.goals[provider],tokens=snapshot.providers[provider].total;
  const collectors=providerAgents(snapshot.agents,provider,now),onlineCollectors=collectors.filter(a=>agentState(a,now)==='online');
- const percent=fresh?l!.percent:goal?tokens/goal*100:null;const angle=Math.max(0,Math.min(percent??0,100));
+ const percent=l?l.percent:goal?tokens/goal*100:null;const angle=Math.max(0,Math.min(percent??0,100));
  return <section className={'dial '+provider} aria-label={'Consumo '+labels[provider]}>
   <h2><span className="provider-dot"/>{labels[provider]}</h2><div className="dial-face">
    <svg viewBox="0 0 200 200" aria-hidden="true"><circle className="dial-ticks" cx="100" cy="100" r="94"/><circle className="dial-track" cx="100" cy="100" r="79"/><circle className="dial-progress" cx="100" cy="100" r="79" pathLength="100" strokeDasharray={`${angle} 100`} transform="rotate(-90 100 100)"/><circle className="dial-inner" cx="100" cy="100" r="65"/></svg>
-   <div className="dial-reading"><div className="dial-number">{percent===null?'—':Math.round(percent)}{percent!==null&&<span>%</span>}</div><span className="dial-label">{fresh?'DA JANELA':goal?'DA META':'SEM PERCENTUAL'}</span></div>
+   <div className="dial-reading" title={l?'Último registro: '+new Date(l.at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):undefined}><div className="dial-number">{percent===null?'—':Math.round(percent)}{percent!==null&&<span>%</span>}</div><span className="dial-label">{l?(fresh?'DA JANELA':'ÚLTIMO REGISTRO'):goal?'DA META':'SEM PERCENTUAL'}</span></div>
   </div><div className="provider-tokens" title={full(tokens)+' tokens hoje'}>{compact(tokens)}<small>tokens hoje</small></div>
-  <p className="dial-caption">{fresh?`Janela de ${l!.windowMinutes?l!.windowMinutes/60+'h':'duração desconhecida'}`:goal?'Meta pessoal diária':'Assinatura indisponível'}</p>
+  <p className="dial-caption">{l?(fresh?`Janela de ${l.windowMinutes?l.windowMinutes/60+'h':'duração desconhecida'}`:`Registro de ${date(l.at)} ${time(l.at)}`):goal?'Meta pessoal diária':'Assinatura indisponível'}</p>
  <p className={'provider-collector-state '+(onlineCollectors.length?'online':'offline')} title={collectors.map(a=>a.name).join(', ')}><i/>{onlineCollectors.length?(onlineCollectors.length>1?onlineCollectors.length+' COLETORES ONLINE':'COLETOR ONLINE'):collectors.length?'COLETOR SEM SINAL':'COLETOR INDISPONÍVEL'}</p>
  </section>;
 }

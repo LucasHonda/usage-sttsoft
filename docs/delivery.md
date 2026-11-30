@@ -77,3 +77,9 @@ Os mostradores agora têm linhas reservadas para título, anel, tokens, janela e
 25 testes Node, build/typecheck e 22 Playwright passaram. Quatro testes novos usam emulação mobile DPR3 com ambos os provedores e quatro janelas: 840×280, 760×280, 720×260 e 840×360. Medem títulos, números, limites e rodapé, verificam barras visíveis e ausência de overflow; os testes anteriores só mediam parte dos blocos. A carga de precache de 22 navegadores frios atingiu o limite HTTP da fixture: limite ampliado apenas no servidor de testes, mantendo produção em 600/min. Revisão independente sem regressão importante.
 
 Release: `/data/apps/stt-ai-usage/releases/20261130-phone-layout`. A inspeção no aparelho físico requer recarregar a página depois da publicação.
+
+## Preservação dos percentuais sem atividade — 30/11/2026
+
+O mostrador descartava visualmente o último percentual após 30 minutos ou ao alcançar `resetsAt`, embora o SQLite e a lista de limites preservassem o snapshot. O anel agora mantém a última leitura e identifica dados antigos como “ÚLTIMO REGISTRO”, com data/hora e sem inferir consumo zero após uma renovação. Uma nova leitura substitui a anterior, inclusive quando o percentual recebido é zero. Metas pessoais continuam sendo usadas somente quando não existe snapshot de limites.
+
+Regressão reproduzida antes da alteração: esperado `38%`, recebido `—`. Build/typecheck e 23 testes Playwright passaram, incluindo envelhecimento de snapshot, reset vencido, recarga, cache offline e retomada com leitura zero.
