@@ -60,7 +60,7 @@ Depois de `npm ci` e `npm run build`, executar no PowerShell 7:
 ./infrastructure/windows/install.ps1 -ServerUrl https://usage.sttsoft.com.br -Name HONDA-PC
 ```
 
-Informar uma chave criada em Configurações → Coletores. A instalação usa `%LOCALAPPDATA%\STT AI Usage`, restringe as permissões ao usuário e SYSTEM, mantém SQLite local e registra a tarefa `STT AI Usage Collector` no login do usuário. A tarefa roda oculta e também inicia imediatamente. Reinstalação deve reutilizar a chave existente ou revogar a antiga; IDs de eventos continuam únicos mesmo com outra chave.
+Informar uma chave criada em Configurações → Coletores. A instalação usa `%LOCALAPPDATA%\STT AI Usage`, restringe as permissões ao usuário e SYSTEM, mantém SQLite local e registra a tarefa `STT AI Usage Collector` no login do usuário. A tarefa roda oculta por um inicializador WScript do Windows, que aguarda o Node e o isola do console; também inicia imediatamente. Reinstalação deve reutilizar a chave existente ou revogar a antiga; IDs de eventos continuam únicos mesmo com outra chave.
 
 ```powershell
 Get-ScheduledTask -TaskName 'STT AI Usage Collector'

@@ -29,6 +29,7 @@ Senha própria do painel, cookie HttpOnly/Secure/SameSite Strict, origem validad
 - 11 Playwright: 360×840, 390×844, 768×1024, 1440×1000, quatro posições de deslocamento ambiente sem overflow, metas/configurações/períodos, indisponibilidade explícita, offline e recuperação, logout/cache, expiração offline, requisição lenta/falha temporária e atualização por SSE real.
 - Typecheck e build de produção; build Docker executado no NAS.
 - Revisão independente encontrou quatro falhas; todas foram reproduzidas por testes falhando e corrigidas, com suíte passando depois.
+- Verificação operacional final: o coletor havia sido interrompido pelo Windows com 0xC000013A. A tarefa passou a usar inicializador WScript GUI oculto. Após executar novamente os 11 testes de interface e encerrar seus processos, a tarefa permaneceu Running; o servidor confirmou heartbeat com 8 segundos de idade e fila zero.
 
 ## Limitações e intervenção humana
 
