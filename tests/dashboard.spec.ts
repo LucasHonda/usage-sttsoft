@@ -29,8 +29,8 @@ test('offline cache is removed as soon as its login authorization expires',async
  await context.setOffline(true);await page.evaluate(()=>localStorage.setItem('stt-usage-auth-until',String(Date.now()-1)));await expect(page.getByLabel('Senha do painel')).toBeVisible({timeout:4000});expect(await page.evaluate(()=>localStorage.getItem('stt-usage-cache'))).toBeNull();
 });
 test('slow requests and a temporary API failure retain marked snapshots and recover',async({page})=>{
- await page.route('**/v1/usage/summary*',async route=>{await new Promise(r=>setTimeout(r,500));await route.continue();});await page.reload();await expect(page.getByText('TOKENS HOJE',{exact:true})).toBeVisible();
- await page.route('**/v1/usage/summary*',route=>route.abort());await page.reload();await expect(page.getByText('DADOS DESATUALIZADOS',{exact:true})).toBeVisible();await page.unroute('**/v1/usage/summary*');await page.reload();await expect(page.getByText('CONECTADO',{exact:true})).toBeVisible();
+ await page.route('**/v1/usage/summary*',async route=>{await new Promise(r=>setTimeout(r,500));await route.continue();});const slowResponse=page.waitForResponse(r=>r.url().includes('/v1/usage/summary')&&r.ok());await page.reload();await slowResponse;await expect(page.getByText('TOKENS HOJE',{exact:true})).toBeVisible();
+ await page.unrouteAll({behavior:'wait'});await page.route('**/v1/usage/summary*',route=>route.abort());await page.reload();await expect(page.getByText('DADOS DESATUALIZADOS',{exact:true})).toBeVisible();await page.unrouteAll({behavior:'wait'});await page.reload();await expect(page.getByText('CONECTADO',{exact:true})).toBeVisible();
 });
 test('new telemetry updates the dashboard through the real SSE connection',async({page})=>{
  const before=Number((await page.locator('.total-number').innerText()).replace(/\D/g,''));const key=await page.request.post('/v1/agents',{headers:{origin:'http://127.0.0.1:3202'},data:{name:'TESTE SSE'}});const agent=await key.json();

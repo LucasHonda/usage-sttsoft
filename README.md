@@ -28,9 +28,11 @@ Entrada inclui cache; saída inclui raciocínio quando disponível. Cache e raci
 
 `Gerar ZIP do coletor` gera `stt-ai-usage-claude-portatil-windows.zip` em um Windows limpo, sem configurações, chaves ou histórico local. Para baixar: abra **Actions → Gerar ZIP do coletor → execução concluída → Artifacts → stt-ai-usage-claude-portatil-windows**. O download do GitHub contém o ZIP do coletor. Os artefatos ficam disponíveis por 30 dias e exigem login no GitHub.
 
-As duas workflows executam em pushes e pull requests. Para gerar novamente sem mudar código, use **Run workflow** na página da Action. Não há deploy automático no NAS.
+`Gerar ZIP do coletor` chama `Build e testes` em pushes e pull requests; o ZIP só é gerado depois que todos os testes e builds passarem. `Build e testes` também pode ser executada manualmente, sem publicar versão. Não há deploy automático no NAS.
 
-Para publicar um ZIP permanente em **Releases**, crie e envie uma tag no formato `vMAJOR.MINOR.PATCH` (por exemplo, `git tag v1.1.1` e `git push origin v1.1.1`). Após os testes e a geração do pacote, a Action cria a Release com notas automáticas e anexa `stt-ai-usage-claude-portatil-windows-v1.1.1.zip`. Reexecutar a workflow da tag atualiza o anexo da mesma Release. Branches e pull requests geram somente artefatos temporários.
+Cada push no `main` aprovado publica automaticamente a próxima versão **patch** em **Releases** (`v1.1.1 → v1.1.2 → v1.1.3`). Para uma atualização **minor** (`v1.1.3 → v1.2.0`), abra **Actions → Gerar ZIP do coletor → Run workflow**, selecione a branch `main` e escolha `bump: minor`. A opção manual `patch` publica a próxima correção. Falhas de build ou testes não publicam versão.
+
+O anexo permanente é `stt-ai-usage-claude-portatil-windows-vX.Y.Z.zip`. A publicação é serializada; reexecutar a mesma execução reutiliza a versão publicada por ela. Também é possível enviar uma tag explícita `vMAJOR.MINOR.PATCH`; branches diferentes de `main` e pull requests geram somente artefatos temporários.
 
 ## Ambiente local
 

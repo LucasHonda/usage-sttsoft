@@ -6,6 +6,12 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      bump:
+        description: Incremento da versão
+        type: choice
+        options: [patch, minor]
+        default: patch
 
 permissions:
   contents: read
@@ -15,7 +21,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  validation:
+    name: Validar antes de publicar
+    uses: ./.github/workflows/build.yml
+
   portable:
+    needs: validation
     name: Coletor portátil Windows
     runs-on: windows-latest
     timeout-minutes: 15
@@ -41,12 +52,15 @@ jobs:
 
   release:
     name: Publicar ZIP em Releases
-    if: startsWith(github.ref, 'refs/tags/v') && github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     needs: portable
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
+    concurrency:
+      group: collector-release
+      cancel-in-progress: false
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -57,14 +71,32 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_SHA: ${{ github.sha }}
+          RELEASE_BUMP: ${{ inputs.bump || 'patch' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "$RELEASE_TAG" == main ]]; then
+            EXISTING=$(gh api --paginate --slurp "repos/$GH_REPO/releases" | jq -r --arg marker "$RUN_URL" '[.[][] | select((.body // "") | contains($marker))][0].tag_name // empty')
+            if [[ -n "$EXISTING" ]]; then
+              RELEASE_TAG="$EXISTING"
+            else
+              LATEST=$(gh api --paginate "repos/$GH_REPO/tags" --jq '.[].name' | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sort -V | tail -1)
+              LATEST=${LATEST:-v0.0.0}
+              IFS=. read -r MAJOR MINOR PATCH <<< "${LATEST#v}"
+              if [[ "$RELEASE_BUMP" == minor ]]; then
+                RELEASE_TAG="v${MAJOR}.$((10#$MINOR + 1)).0"
+              else
+                RELEASE_TAG="v${MAJOR}.${MINOR}.$((10#$PATCH + 1))"
+              fi
+            fi
+          fi
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Use uma tag no formato v1.1.1'; exit 1; }
           ZIP="release/stt-ai-usage-claude-portatil-windows-${RELEASE_TAG}.zip"
           mv release/stt-ai-usage-claude-portatil-windows.zip "$ZIP"
           if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "$ZIP" --clobber
           else
-            gh release create "$RELEASE_TAG" "$ZIP" --verify-tag --generate-notes --title "Coletor Windows $RELEASE_TAG"
+            gh release create "$RELEASE_TAG" "$ZIP" --target "$RELEASE_SHA" --generate-notes --title "Coletor Windows $RELEASE_TAG" --notes "Coletor portátil Windows. Build e testes aprovados. Execução: $RUN_URL"
           fi
