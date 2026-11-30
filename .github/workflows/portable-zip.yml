@@ -2,6 +2,8 @@ name: Gerar ZIP do coletor
 
 on:
   push:
+    branches: ['**']
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -36,3 +38,33 @@ jobs:
           path: data/stt-ai-usage-claude-portatil-windows.zip
           if-no-files-found: error
           retention-days: 30
+
+  release:
+    name: Publicar ZIP em Releases
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name != 'pull_request'
+    needs: portable
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: stt-ai-usage-claude-portatil-windows
+          path: release
+      - name: Criar Release e anexar ZIP versionado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Use uma tag no formato v1.1.1'; exit 1; }
+          ZIP="release/stt-ai-usage-claude-portatil-windows-${RELEASE_TAG}.zip"
+          mv release/stt-ai-usage-claude-portatil-windows.zip "$ZIP"
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$ZIP" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$ZIP" --verify-tag --generate-notes --title "Coletor Windows $RELEASE_TAG"
+          fi
