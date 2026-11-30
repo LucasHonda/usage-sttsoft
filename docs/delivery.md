@@ -47,3 +47,11 @@ Não declarar aceite físico da PWA concluído. Os demais fluxos foram verificad
 Após foto do Motorola e confirmação do usuário, uso horizontal passa a ser prioritário. Em telas paisagem com largura a partir de 640px e altura até 600px, o painel distribui instrumentos à esquerda, total/histórico ao centro e limites à direita, mantendo cabeçalho e atividade nas bordas superior/inferior. A altura acompanha o viewport visível do navegador, com fallback para navegadores sem Visual Viewport API. O manifest passa a preferir landscape; o layout vertical continua disponível no navegador.
 
 Os quatro testes novos reproduziram o corte anterior e passaram com o ajuste, incluindo 840×360, 840×280, 760×300 e 720×280. Cobrem limites presentes, total longo, seções inteiras sem rolagem e abertura das configurações. Suíte completa de interface: 15/15 passando, além de typecheck/build. Revisão independente não encontrou problema importante. Validação física da nova versão depende de atualizar a página no aparelho.
+
+## Indicadores de coletores — 30/11/2026
+
+O notebook corporativo conectou usando Node 24 com `--use-system-ca`, mantendo a validação TLS pelos certificados confiáveis do Windows. Recebido heartbeat real do NOTEBOOK-CLAUDE, 34 arquivos detectados e fila zero. O painel anterior considerava apenas o primeiro agente na lista e não identificava esse notebook.
+
+Corrigido para considerar todos os agentes não revogados, com estado por provedor abaixo de cada mostrador, contagem dos online e nomes/estados no rodapé. Nas configurações: Online, Sem sinal, Aguardando conexão e Revogado. Sem heartbeat durante 90 segundos o estado fica sem sinal; chave ainda não utilizada fica aguardando. Esse estado indica o coletor, não uma geração Claude/Codex em execução.
+
+20 testes de lógica/integração e 16 Playwright passaram, incluindo notebook online com primeiro PC offline e regressões dos layouts horizontal/vertical. Typecheck, build e revisão independente passaram. Release: `/data/apps/stt-ai-usage/releases/20261130-collector-status`.
