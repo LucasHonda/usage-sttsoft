@@ -1,0 +1,46 @@
+STT AI Usage — coletor PORTÁTIL para Claude Code no Windows
+
+Requisito: Node.js 22.19 ou superior já disponível. Node 24.18.0 é compatível.
+
+1. Extraia o ZIP em uma pasta do seu usuário na qual possa gravar arquivos.
+2. Abra https://usage.sttsoft.com.br e entre com a senha DO PAINEL.
+3. Engrenagem → Coletores → Nome do novo coletor: NOTEBOOK-CLAUDE.
+   Clique em Gerar chave do coletor e copie a chave mostrada.
+   Essa é uma chave nova do STT AI Usage, NÃO uma chave/token da Anthropic.
+4. Abra um terminal na pasta extraída e execute:
+
+   node iniciar.mjs
+
+5. Cole a chave quando solicitada (a entrada fica oculta) e pressione Enter.
+6. Deixe esse terminal aberto enquanto quiser coletar o consumo.
+   Use o Claude Code normalmente. A primeira execução importa o histórico local.
+   Depois de uma resposta, a atualização normalmente ocorre em 15–30 segundos.
+
+Para parar: Ctrl+C. Para voltar a coletar: execute node iniciar.mjs novamente.
+Fechar/reiniciar o notebook não inicia o coletor automaticamente.
+
+Verificação sem cadastrar chave ou enviar dados:
+
+   node iniciar.mjs --check
+
+O pacote NÃO instala serviço/tarefa, não usa npm install e não muda permissões,
+políticas de execução, registro do Windows, Node ou configuração do Claude.
+Usa somente o perfil do usuário que executa o terminal. Fonte padrão:
+~/.claude/projects, ou CLAUDE_CONFIG_DIR/projects se essa variável já existir.
+Claude executado dentro do WSL possui outro diretório: este pacote não acessa
+automaticamente sessões dentro do Linux/WSL.
+
+Dados gravados somente na subpasta dados-locais desta pasta:
+- config.json: chave revogável do STT AI Usage; não compartilhe esse arquivo.
+- collector.sqlite e arquivos auxiliares: cursores e fila de metadados.
+- collector.lock: trava enquanto o programa está executando.
+
+São enviados contagens de tokens, modelos, horários, limites quando disponíveis
+e heartbeat. NÃO são enviados prompts, respostas, código ou credenciais Claude.
+O percentual da assinatura Claude continua indisponível nesta integração.
+
+Se a rede da empresa bloquear usage.sttsoft.com.br, a fila permanece local.
+Não altere proxy/certificados nem desative proteções: use a orientação do TI.
+
+Remoção: pare com Ctrl+C, revogue a chave em Configurações do painel e exclua a
+pasta extraída. O histórico já enviado continua sujeito à retenção do servidor.

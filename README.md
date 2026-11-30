@@ -56,6 +56,10 @@ O Compose usa a rede Docker `bridge` já existente e publica somente em loopback
 
 ## Coletor Windows
 
+Para notebook corporativo sem administrador, há um modo portátil separado que coleta **somente Claude Code** e roda manualmente com o Node já instalado. Preparar no computador de desenvolvimento com `node infrastructure/package-portable.mjs` (Python é usado somente para criar o ZIP). A saída é `data/stt-ai-usage-claude-portatil-windows.zip`, contendo apenas quatro arquivos permitidos, sem chave ou histórico. Não executar o pacote dentro da pasta de staging.
+
+No notebook, extrair numa pasta gravável do usuário, gerar uma chave do coletor no painel e executar `node iniciar.mjs`; a chave é solicitada com entrada oculta. Não exige npm install, serviço, tarefa, PowerShell, alteração de política ou modificação do Node. O terminal permanece aberto e Ctrl+C cancela a rede e encerra a execução. `node iniciar.mjs --check` verifica a compatibilidade e presença da fonte sem criar configuração nem enviar dados. Instruções completas no `LEIA-ME.txt` do pacote. O acesso ao domínio e execução de scripts continuam sujeitos às permissões existentes da empresa.
+
 Depois de `npm ci` e `npm run build`, executar no PowerShell 7:
 
 ```powershell
