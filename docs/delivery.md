@@ -1,0 +1,42 @@
+# Entrega — STT AI Usage MVP 1
+
+Validado em 29/11/2026, horário de São Paulo. URL: https://usage.sttsoft.com.br.
+
+## Implementação
+
+Monorepo solicitado, com frontend React/Vite/TypeScript/Tailwind, gráficos Recharts/SVG, backend Fastify/SQLite e coletor Node/TypeScript. Um container serve API e frontend, com banco em volume fora da release. SSE envia invalidações e mantém reconexão; snapshots são recarregados após interrupção. Fallback de consulta respeita a configuração de atualização.
+
+Ambient Mode padrão, dois instrumentos, metas pessoais, hoje/24h/7d/30d, entrada/saída/cache, comparação quando há cobertura, limites com countdown local, atividade recente, hora/data e sincronização. A configuração secundária controla descanso, deslocamento discreto, retenção e agentes. Manifest, ícones, service worker, cache estático e página offline estão presentes.
+
+Senha própria do painel, cookie HttpOnly/Secure/SameSite Strict, origem validada para escrita, rate limiting, schemas estritos, headers de proteção, chaves revogáveis de agentes e identificadores únicos globais de eventos. Cache offline acompanha expiração da autorização e é eliminado no logout. Telemetria não aceita campos extras de conversa.
+
+## Evidências reais
+
+- Container `stt-ai-usage-app-1` saudável; somente `127.0.0.1:3201` publicado, rede bridge existente. Nenhum container existente foi removido.
+- Rota adicionada ao Tunnel após validação. Backup: `/etc/cloudflared/config.yml.backup-usage-20261130T003504Z`. DNS CNAME criado pelo cloudflared e HTTPS validado.
+- Tarefa Windows `STT AI Usage Collector` registrada no login do usuário e observada em estado Running. Instalação em `%LOCALAPPDATA%\STT AI Usage`, com configuração restrita ao usuário e SYSTEM.
+- Primeira importação real: 10 arquivos Codex e 7 arquivos Claude, sem erros de parsing reportados; fila esvaziada.
+- Banco observado com 650 eventos Claude únicos / 120.378.056 tokens e 396 eventos Codex únicos / 57.722.512 tokens. Codex continuou crescendo durante os testes. Totais incluem cache conforme semântica documentada; não são valores monetários.
+- Reimportação completa independente enviou novamente o histórico: Claude permaneceu em 650 eventos / 120.378.056 tokens; nenhum ID duplicado no banco. Codex acrescentou somente novas respostas da atividade real.
+- Reinício do container preservou os 1.044 registros existentes; na leitura posterior havia 1.045 devido a um novo evento Codex. Claude permaneceu com os mesmos totais; zero IDs duplicados.
+- Validação HTTPS: health 200, resumo sem sessão 401, login 200, resumo autenticado 200, logout 200, sessão revogada 401. Evidência sanitizada em `public-validation.json`.
+- Browser Chromium real acessou a produção autenticada: viewport e documento 360 × 840, sem rolagem/overflow, service worker controlador presente, conexão e coletor online, zero erros JavaScript. Capturas: `dashboard-real-360.png` e `dashboard-real-desktop.png`.
+- Captura mobile mostrou Codex 24% da janela real de 5 horas e 4% semanal, com resets e horário de snapshot; Claude ficou neutro com percentual indisponível e zero tokens hoje. Esses valores são evidência de um instante, não garantia de estado atual.
+
+## Testes
+
+- 15 testes Node/TypeScript: parsers, cumulativos, snapshots repetidos, campos ausentes, cache/raciocínio, privacidade, timezone, idempotência após restart, retenção, troca de agente, autenticação, CSRF, chaves revogadas, SSE real, expiração de SSE, fila offline/ack perdido, rotação/truncamento/linhas parciais e linha acima de 8 MiB.
+- 11 Playwright: 360×840, 390×844, 768×1024, 1440×1000, quatro posições de deslocamento ambiente sem overflow, metas/configurações/períodos, indisponibilidade explícita, offline e recuperação, logout/cache, expiração offline, requisição lenta/falha temporária e atualização por SSE real.
+- Typecheck e build de produção; build Docker executado no NAS.
+- Revisão independente encontrou quatro falhas; todas foram reproduzidas por testes falhando e corrigidas, com suíte passando depois.
+
+## Limitações e intervenção humana
+
+1. Falta testar **o Motorola físico**, identificar a versão de seu navegador, instalar a PWA e observar Wake Lock, retomada e legibilidade real à distância. Emulação 21:9 não substitui essa etapa.
+2. Claude não expõe percentuais de assinatura por uma fonte local suportada nesta integração. Usar meta pessoal se desejado; não há número inventado ou endpoint privado.
+3. Custo equivalente indisponível para modelos sem preço verificado. Nenhuma estimativa arbitrária foi apresentada.
+4. Histórico é o que existe localmente, não uma auditoria integral da conta. Claude não tem eventos atuais nos registros encontrados.
+5. Linhas acima de 8 MiB são descartadas e contadas como erro para manter memória limitada e permitir continuar o arquivo. Se uma dessas linhas contiver uso relevante, haverá uma lacuna; nenhuma foi reportada na importação real.
+6. Wake Lock não garante execução da PWA em segundo plano ou controle do brilho físico. Descanso é visual e exige ajuste de suspensão no aparelho caso o navegador não suporte a API.
+
+Não declarar aceite físico da PWA concluído. Os demais fluxos foram verificados com serviços e registros reais, sem mocks em produção. Instruções de deploy, instalação, backup e reversão no README.

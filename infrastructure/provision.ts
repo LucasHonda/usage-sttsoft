@@ -1,0 +1,5 @@
+import {randomBytes} from 'node:crypto';import {mkdirSync,writeFileSync,chmodSync} from 'node:fs';import {resolve} from 'node:path';import {hashPassword} from '../apps/api/src/server.ts';import {Store} from '../apps/api/src/store.ts';
+// Run locally on the server. Never print the agent key or password to container logs.
+const dir=resolve(process.env.DATA_DIR??'data');mkdirSync(dir,{recursive:true});const password=process.env.INITIAL_PASSWORD??randomBytes(18).toString('base64url');const store=new Store(resolve(dir,'usage.sqlite'));const key=store.createAgent(process.env.AGENT_NAME??'HONDA-PC');store.close();
+writeFileSync('.env',`APP_ORIGIN=https://usage.sttsoft.com.br\nDASHBOARD_PASSWORD_HASH=${hashPassword(password)}\n`,{mode:0o600});chmodSync('.env',0o600);
+writeFileSync(resolve(dir,'initial-access.json'),JSON.stringify({password,agentId:key.id,agentKey:key.key}),{mode:0o600});console.log('Provisioned. Read data/initial-access.json once, then remove it after storing access securely.');

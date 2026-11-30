@@ -1,0 +1,2 @@
+import {defineConfig} from 'vite';import react from '@vitejs/plugin-react';import {resolve} from 'node:path';
+export default defineConfig({root:resolve('apps/dashboard'),plugins:[react()],build:{outDir:resolve('dist/dashboard'),emptyOutDir:true,target:'chrome79',cssTarget:'chrome79',rollupOptions:{output:{manualChunks:{charts:['recharts']}}}},server:{host:'127.0.0.1',port:5173,proxy:{'/v1':'http://127.0.0.1:3201','/health':'http://127.0.0.1:3201'}}});

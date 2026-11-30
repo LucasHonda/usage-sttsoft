@@ -1,0 +1,54 @@
+{
+  "at": "2026-11-30T00:35:26.654Z",
+  "health": 200,
+  "privateWithoutAuth": 401,
+  "login": 200,
+  "summary": 200,
+  "tokensToday": 7028757,
+  "tokens30d": 55000178,
+  "models": [
+    {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "total": 39713716,
+      "events": 279
+    },
+    {
+      "provider": "claude",
+      "model": "claude-opus-5-5",
+      "total": 15286462,
+      "events": 77
+    }
+  ],
+  "agents": [
+    {
+      "id": "6d87fe7fbb66bcb7591888a3",
+      "name": "HONDA-PC",
+      "lastSeen": "2026-11-30T00:35:25.120Z",
+      "revoked": false,
+      "queue": 0,
+      "status": [
+        {
+          "provider": "codex",
+          "files": 10,
+          "events": 0,
+          "errors": 0,
+          "available": true
+        },
+        {
+          "provider": "claude",
+          "files": 7,
+          "events": 0,
+          "errors": 0,
+          "available": true
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "first": "2026-09-10T03:32:45.165Z",
+    "last": "2026-11-30T00:35:02.458Z"
+  },
+  "logout": 200,
+  "revokedSession": 401
+}
