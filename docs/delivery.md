@@ -41,3 +41,9 @@ Senha própria do painel, cookie HttpOnly/Secure/SameSite Strict, origem validad
 6. Wake Lock não garante execução da PWA em segundo plano ou controle do brilho físico. Descanso é visual e exige ajuste de suspensão no aparelho caso o navegador não suporte a API.
 
 Não declarar aceite físico da PWA concluído. Os demais fluxos foram verificados com serviços e registros reais, sem mocks em produção. Instruções de deploy, instalação, backup e reversão no README.
+
+## Atualização horizontal — 29/11/2026
+
+Após foto do Motorola e confirmação do usuário, uso horizontal passa a ser prioritário. Em telas paisagem com largura a partir de 640px e altura até 600px, o painel distribui instrumentos à esquerda, total/histórico ao centro e limites à direita, mantendo cabeçalho e atividade nas bordas superior/inferior. A altura acompanha o viewport visível do navegador, com fallback para navegadores sem Visual Viewport API. O manifest passa a preferir landscape; o layout vertical continua disponível no navegador.
+
+Os quatro testes novos reproduziram o corte anterior e passaram com o ajuste, incluindo 840×360, 840×280, 760×300 e 720×280. Cobrem limites presentes, total longo, seções inteiras sem rolagem e abertura das configurações. Suíte completa de interface: 15/15 passando, além de typecheck/build. Revisão independente não encontrou problema importante. Validação física da nova versão depende de atualizar a página no aparelho.

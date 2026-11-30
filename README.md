@@ -2,6 +2,8 @@
 
 Instrumento pessoal Codex + Claude Code para Motorola One Vision, com Ambient Mode, PWA, atualização SSE e ingestão de metadados reais.
 
+Uso principal horizontal: mostradores à esquerda, total/histórico no centro e limites à direita. A interface se ajusta à altura visível do navegador, incluindo suas barras. A PWA prefere landscape; no navegador também há layout vertical responsivo.
+
 Produção: https://usage.sttsoft.com.br — login por senha própria do painel.
 
 ## Arquitetura

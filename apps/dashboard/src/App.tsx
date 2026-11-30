@@ -31,6 +31,7 @@ function Limits({provider,snapshot,now}:{provider:Provider;snapshot:Snapshot;now
  </div>;}):<div className="unavailable"><span>Limites indisponíveis</span><small>Sem fonte local suportada</small></div>}</div>;
 }
 export function App(){
+ useEffect(()=>{const resize=()=>document.documentElement.style.setProperty('--viewport-height',(window.visualViewport?.height??window.innerHeight)+'px');resize();window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);return()=>{window.removeEventListener('resize',resize);window.visualViewport?.removeEventListener('resize',resize);};},[]);
  const [data,setData]=useState<Snapshot|null>(null),[logged,setLogged]=useState(false),[ready,setReady]=useState(false),[online,setOnline]=useState(false),[period,setPeriod]=useState<Period>('today'),[now,setNow]=useState(Date.now()),[settingsOpen,setSettingsOpen]=useState(false),[error,setError]=useState(''),[wake,setWake]=useState('');
  const refreshRef=useRef<()=>void>(()=>{});const [installPrompt,setInstallPrompt]=useState<any>(null);
  const logoutLocal=()=>{localStorage.removeItem(cacheKey);localStorage.removeItem(authKey);setData(null);setLogged(false);setSettingsOpen(false);};
