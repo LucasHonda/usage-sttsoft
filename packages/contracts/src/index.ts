@@ -10,7 +10,7 @@ export function reconcileUsage(a:UsageEvent,b:UsageEvent):UsageEvent{
  const ranked=b.total>a.total||(b.total===a.total&&(b.output>a.output||(b.output===a.output&&JSON.stringify(b)>JSON.stringify(a))));
  const next={...(ranked?b:a)};next.at=a.at<b.at?a.at:b.at;if(next.model==='unknown')next.model=a.model==='unknown'?b.model:a.model;return next;
 }
-export const LimitSchema=z.object({provider:ProviderSchema,kind:z.enum(['primary','secondary']),at:z.string().datetime(),percent:z.number().min(0).max(10000),windowMinutes:z.number().int().positive().nullable(),resetsAt:z.string().datetime().nullable(),source:z.literal('local-log')}).strict();
+export const LimitSchema=z.object({provider:ProviderSchema,kind:z.enum(['primary','secondary']),at:z.string().datetime(),percent:z.number().min(0).max(10000),windowMinutes:z.number().int().positive().nullable(),resetsAt:z.string().datetime().nullable(),source:z.enum(['local-log','claude-statusline'])}).strict();
 export type LimitSnapshot=z.infer<typeof LimitSchema>;
 export const BatchSchema=z.object({events:z.array(UsageSchema).max(500),limits:z.array(LimitSchema).max(100)}).strict();
 export const StatusSchema=z.object({provider:ProviderSchema,files:count,events:count,errors:count,available:z.boolean()}).strict();

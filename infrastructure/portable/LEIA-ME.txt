@@ -24,7 +24,8 @@ Verificação sem cadastrar chave ou enviar dados:
    node iniciar.mjs --check
 
 O pacote NÃO instala serviço/tarefa, não usa npm install e não muda permissões,
-políticas de execução, registro do Windows, Node ou configuração do Claude.
+políticas de execução, registro do Windows ou Node. A ativação opcional de limites altera somente
+a status line no settings.json do seu usuário, com backup prévio.
 Usa somente o perfil do usuário que executa o terminal. Fonte padrão:
 ~/.claude/projects, ou CLAUDE_CONFIG_DIR/projects se essa variável já existir.
 Claude executado dentro do WSL possui outro diretório: este pacote não acessa
@@ -37,10 +38,44 @@ Dados gravados somente na subpasta dados-locais desta pasta:
 
 São enviados contagens de tokens, modelos, horários, limites quando disponíveis
 e heartbeat. NÃO são enviados prompts, respostas, código ou credenciais Claude.
-O percentual da assinatura Claude continua indisponível nesta integração.
+LIMITES OFICIAIS DO CLAUDE PRO/MAX (OPCIONAL)
+
+O Claude Code já autenticado pode informar percentuais reais de 5 horas e da
+semana pela interface oficial de status line. Não é um novo login no painel.
+
+1. Pare o coletor com Ctrl+C antes de substituir os arquivos do pacote.
+2. Extraia/atualize os arquivos mantendo a subpasta dados-locais existente.
+3. No terminal desta pasta, execute:
+
+   node ativar-limites.mjs
+
+4. Confira o caminho informado e digite SIM para adicionar a status line ao
+   settings.json do SEU usuário. O ativador cria backup e preserva as outras
+   preferências. Se já houver status line, ele PARA sem substituí-la.
+5. Reinicie o Claude Code e faça uma interação normal. Os campos oficiais só
+   aparecem depois da primeira resposta e podem estar ausentes conforme a conta.
+6. Inicie novamente o coletor:
+
+   node --use-system-ca iniciar.mjs
+
+--use-system-ca utiliza os certificados confiáveis do Windows mantendo o HTTPS
+validado. É a opção já necessária neste notebook por causa da rede corporativa.
+Não altera certificados nem configurações do sistema.
+
+O script statusline.mjs só grava janelas, percentuais e horários em
+dados-locais/claude-limits.json. Não consulta endpoints privados e não lê tokens
+de login. Mantenha a pasta no mesmo lugar depois de ativar, pois o Claude usará
+seu caminho. /statusline e configurações do projeto podem prevalecer sobre a
+configuração do usuário; políticas gerenciadas continuam tendo prioridade.
+
+Para apenas visualizar a mudança proposta: node ativar-limites.mjs --preview
+Para remover somente esta integração: node ativar-limites.mjs --desativar
+Reinicie o Claude Code após ativar ou desativar.
 
 Se a rede da empresa bloquear usage.sttsoft.com.br, a fila permanece local.
 Não altere proxy/certificados nem desative proteções: use a orientação do TI.
 
-Remoção: pare com Ctrl+C, revogue a chave em Configurações do painel e exclua a
+Remoção: pare com Ctrl+C. Se ativou a status line, execute antes
+node ativar-limites.mjs --desativar e reinicie o Claude Code. Depois, revogue a
+chave em Configurações do painel e exclua a
 pasta extraída. O histórico já enviado continua sujeito à retenção do servidor.

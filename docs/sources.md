@@ -34,11 +34,13 @@ Limites Codex são extraídos de `primary/secondary`, `used_percent`, `window_mi
 | Entrada/saída/total/modelo | Sim, logs locais | Sim, logs locais |
 | Cache read/write | Quando informados | Quando informados |
 | Raciocínio | Quando informado, subconjunto da saída | `thinking_tokens` quando informado; ausente é null |
-| Janela/percentual/reset | Snapshots reais dos logs | Indisponível nesta integração |
-| Limite semanal | Snapshot `window_minutes >= 10000` | Indisponível nesta integração |
+| Janela/percentual/reset | Snapshots reais dos logs | Status line oficial, quando configurada e informada pelo Claude |
+| Limite semanal | Snapshot `window_minutes >= 10000` | `rate_limits.seven_day` da status line oficial |
 | Custo equivalente API | Indisponível para modelos sem preço verificado | Indisponível para modelos sem preço verificado |
 | Execução em andamento | Não inferida | Não inferida |
 
 Não foi utilizado endpoint privado, token OAuth, `auth.json` ou `.credentials.json`. A presença de uma CLI não garante histórico completo: somente arquivos existentes na máquina entram na cobertura. Retenção do provedor, limpeza de logs, outras máquinas ou uso web podem produzir diferenças em relação à conta.
 
 O histórico Claude encontrado termina em `2026-11-02T01:05:14Z` (1º de novembro em São Paulo); consumo zero hoje reflete esses registros e não uma falha de autenticação. Codex continuou produzindo eventos e snapshots reais durante a validação.
+
+Atualização 30/11/2026: [status line oficial](https://code.claude.com/docs/en/statusline#rate-limit-usage) fornece `five_hour` e `seven_day` para assinaturas elegíveis após a primeira resposta. Implementada no portátil v1.1 com origem `claude-statusline`, sem acesso a tokens de autenticação. O entendimento anterior de indisponibilidade estava restrito ao parser JSONL e não cobria essa interface oficial.

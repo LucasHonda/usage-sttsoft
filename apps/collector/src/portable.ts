@@ -7,6 +7,7 @@ import {createInterface} from 'node:readline/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 import {z} from 'zod';
 import {Collector} from './engine.ts';
+import {readClaudeLimits} from './claude-statusline.ts';
 
 const Config=z.object({key:z.string().trim().min(16).max(256),name:z.string().min(1).max(64).regex(/^[\w .-]+$/)}).strict();
 export const parsePortableConfig=(value:unknown)=>Config.parse(value);
@@ -32,7 +33,7 @@ async function main(){
  const ownDir=dirname(fileURLToPath(import.meta.url));
  const claudeHome=process.env.CLAUDE_CONFIG_DIR??join(homedir(),'.claude');
  if(process.argv.includes('--check')){
-  console.log(JSON.stringify({node:process.versions.node,compatible:true,claudeLogsAvailable:existsSync(join(claudeHome,'projects')),automaticStartup:false,serviceInstalled:false}));return;
+  console.log(JSON.stringify({node:process.versions.node,compatible:true,claudeLogsAvailable:existsSync(join(claudeHome,'projects')),limitSnapshots:readClaudeLimits(join(ownDir,'dados-locais','claude-limits.json')).length,automaticStartup:false,serviceInstalled:false}));return;
  }
  console.log('STT AI Usage — coletor portátil Claude Code');
  console.log('Execução manual. Envia somente metadados de consumo para https://usage.sttsoft.com.br.');
@@ -55,10 +56,11 @@ async function main(){
  let collector:Collector|undefined;
  try{
   collector=new Collector({...portableOptions(config,stateDir,claudeHome),send:portableTransport(config.key,stop.signal)});
-  let wait=15000;
+  let wait=15000,lastSnapshot='';
   while(!stop.signal.aborted){
    try{
     await collector.scan();if(stop.signal.aborted)break;let online=true;
+    const limits=readClaudeLimits(join(stateDir,'claude-limits.json')),snapshot=JSON.stringify(limits);if(snapshot!==lastSnapshot){collector.queueLimits(limits);lastSnapshot=snapshot;}
     for(let i=0;i<50&&collector.queued()&&!stop.signal.aborted;i++)if(!await collector.flush()){online=false;break;}
     if(stop.signal.aborted)break;const heartbeat=await collector.heartbeat();online=online&&heartbeat;
     console.log(JSON.stringify({at:new Date().toISOString(),connected:online,queue:collector.queued(),providers:collector.status}));

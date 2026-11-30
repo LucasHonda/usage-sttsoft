@@ -55,3 +55,15 @@ O notebook corporativo conectou usando Node 24 com `--use-system-ca`, mantendo a
 Corrigido para considerar todos os agentes não revogados, com estado por provedor abaixo de cada mostrador, contagem dos online e nomes/estados no rodapé. Nas configurações: Online, Sem sinal, Aguardando conexão e Revogado. Sem heartbeat durante 90 segundos o estado fica sem sinal; chave ainda não utilizada fica aguardando. Esse estado indica o coletor, não uma geração Claude/Codex em execução.
 
 20 testes de lógica/integração e 17 Playwright passaram, incluindo notebook online com primeiro PC offline e regressões dos layouts horizontal/vertical. Typecheck, build e revisão independente passaram. Release: `/data/apps/stt-ai-usage/releases/20261130-collector-status`.
+
+## Limites oficiais Claude Pro — 30/11/2026
+
+Identificada fonte oficial adicional que a implementação inicial não utilizava: `rate_limits.five_hour` e `rate_limits.seven_day` no JSON stdin da status line do Claude Code. Não requer conectar a conta ao painel nem ler credenciais OAuth. Fonte: https://code.claude.com/docs/en/statusline#rate-limit-usage.
+
+Portátil v1.1 inclui `statusline.mjs` e ativador manual `ativar-limites.mjs`. O ativador pede SIM, cria backup do settings.json do usuário, preserva as demais preferências e recusa substituir status line existente. Desativar remove somente o comando desta integração. Nenhum serviço, tarefa ou política de execução é alterado.
+
+O produtor filtra exclusivamente janelas, percentuais e resets, grava um sidecar atômico e não faz rede. O coletor lê esse sidecar e usa a fila autenticada já existente; origem `claude-statusline`. Backend aceita a nova origem e o frontend já usa os snapshots para anel, janela de 5h, semana e countdown. O texto de ausência passa a indicar que aguarda snapshot, sem afirmar que não existe fonte suportada.
+
+Validação: 25 testes Node e 18 Playwright, typecheck/build; pacote ZIP de seis arquivos com allowlist e sem chave/histórico. Execução isolada do bundle testada com payload sintético, verificando filtro de privacidade, ativação/backup e desativação que preserva as outras preferências. Nenhum snapshot sintético foi enviado à produção. Revisão independente sem bloqueadores; instrução de remoção foi corrigida para desativar antes de apagar a pasta.
+
+Pendente humana: atualizar o pacote no notebook, executar o ativador, reabrir Claude Code e produzir uma resposta para obter os primeiros percentuais reais. Não considerar coleta real de limites do Pro validada antes disso. Release: `/data/apps/stt-ai-usage/releases/20261130-claude-limits`.

@@ -1,5 +1,5 @@
 import {DatabaseSync} from 'node:sqlite';import {readdir,stat,open} from 'node:fs/promises';import {createReadStream} from 'node:fs';import {join} from 'node:path';
-import {parseRecord,initialState,hash,type ParserState} from '../../../packages/providers/src/index.ts';import {HeartbeatSchema,reconcileUsage,type Provider} from '../../../packages/contracts/src/index.ts';
+import {parseRecord,initialState,hash,type ParserState} from '../../../packages/providers/src/index.ts';import {HeartbeatSchema,LimitSchema,reconcileUsage,type LimitSnapshot,type Provider} from '../../../packages/contracts/src/index.ts';
 type Root={provider:Provider;path:string};
 type Send=(url:string,body:unknown)=>Promise<{ok:boolean;status:number}>;
 type Options={stateFile:string;roots:Root[];url:string;key:string;name:string;send?:Send};
@@ -15,6 +15,9 @@ export class Collector{
  close(){this.db.close();}
  queued(){return (this.db.prepare('SELECT COUNT(*) n FROM queue').get() as any).n as number;}
  queuePayload(){return JSON.stringify(this.db.prepare('SELECT kind,body FROM queue').all());}
+ queueLimits(limits:LimitSnapshot[]){
+  this.db.exec('BEGIN IMMEDIATE');try{for(const candidate of limits){const limit=LimitSchema.parse(candidate),id='limit:'+limit.provider+':'+limit.kind;const previous=this.db.prepare('SELECT body FROM queue WHERE id=?').get(id) as any;if(!previous||limit.at>=JSON.parse(previous.body).at)this.db.prepare('INSERT OR REPLACE INTO queue VALUES(?,?,?)').run(id,'limit',JSON.stringify(limit));}this.db.exec('COMMIT');}catch(e){this.db.exec('ROLLBACK');throw e;}
+ }
  async scan(){
   this.status=[];
   for(const root of this.opts.roots){const list=await files(root.path);let events=0,errors=0;for(const file of list){try{const r=await this.scanFile(root.provider,file);events+=r.events;errors+=r.errors;}catch{errors++;}}

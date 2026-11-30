@@ -56,7 +56,7 @@ O Compose usa a rede Docker `bridge` já existente e publica somente em loopback
 
 ## Coletor Windows
 
-Para notebook corporativo sem administrador, há um modo portátil separado que coleta **somente Claude Code** e roda manualmente com o Node já instalado. Preparar no computador de desenvolvimento com `node infrastructure/package-portable.mjs` (Python é usado somente para criar o ZIP). A saída é `data/stt-ai-usage-claude-portatil-windows.zip`, contendo apenas quatro arquivos permitidos, sem chave ou histórico. Não executar o pacote dentro da pasta de staging.
+Para notebook corporativo sem administrador, há um modo portátil separado que coleta **somente Claude Code** e roda manualmente com o Node já instalado. Preparar no computador de desenvolvimento com `node infrastructure/package-portable.mjs` (Python é usado somente para criar o ZIP). A saída é `data/stt-ai-usage-claude-portatil-windows.zip`, contendo apenas seis arquivos permitidos, sem chave ou histórico. Não executar o pacote dentro da pasta de staging.
 
 No notebook, extrair numa pasta gravável do usuário, gerar uma chave do coletor no painel e executar `node iniciar.mjs`; a chave é solicitada com entrada oculta. Não exige npm install, serviço, tarefa, PowerShell, alteração de política ou modificação do Node. O terminal permanece aberto e Ctrl+C cancela a rede e encerra a execução. `node iniciar.mjs --check` verifica a compatibilidade e presença da fonte sem criar configuração nem enviar dados. Instruções completas no `LEIA-ME.txt` do pacote. O acesso ao domínio e execução de scripts continuam sujeitos às permissões existentes da empresa.
 
@@ -79,6 +79,8 @@ Get-Content "$env:LOCALAPPDATA\STT AI Usage\collector.log" -Tail 5
 
 Descoberta padrão: `CODEX_HOME` ou `~/.codex/{sessions,archived_sessions}` e `CLAUDE_CONFIG_DIR` ou `~/.claude/projects`. Caminhos personalizados: `codexHome` e `claudeHome` no JSON local. A fila retém metadados durante indisponibilidade; cursores e eventos são gravados em transação. Linhas acima de 8 MiB são descartadas com erro informado no heartbeat, sem bloquear os registros seguintes; linhas parciais menores aguardam newline. Não lê arquivos de credenciais nem consulta endpoints privados.
 
+O pacote portátil v1.1 também permite ativar os limites oficiais do Claude Pro/Max pela status line: `node ativar-limites.mjs`. A ativação solicita confirmação, faz backup de settings.json e recusa substituir uma status line existente. Depois de reabrir o Claude Code e receber uma resposta, o coletor envia apenas os percentuais e horários fornecidos. Em rede corporativa, iniciar com `node --use-system-ca iniciar.mjs`. Para remover a integração antes de apagar a pasta: `node ativar-limites.mjs --desativar`.
+
 ## Instalar no Motorola
 
 Abrir a URL no Chrome, entrar no painel e escolher menu ⋮ → **Instalar app** ou **Adicionar à tela inicial**. Abrir pelo ícone. Ambient Mode vem ativo; a engrenagem discreta abre configurações. Tela e renovação de Wake Lock dependem do suporte do navegador; sem suporte, ajustar manualmente o tempo de suspensão do Android.
@@ -89,10 +91,10 @@ Build alvo Chrome 79, com detecção de Wake Lock e suporte progressivo. A vers�
 
 ## Operação e recuperação
 
-NAS atual: `/data/apps/stt-ai-usage/releases/20261130-collector-status`; banco compartilhado em `/data/apps/stt-ai-usage/data/usage.sqlite`; `.env` fica na release com modo 600. O coletor continua ligado a HTTPS durante troca de release; interrupções entram na fila local.
+NAS atual: `/data/apps/stt-ai-usage/releases/20261130-claude-limits`; banco compartilhado em `/data/apps/stt-ai-usage/data/usage.sqlite`; `.env` fica na release com modo 600. O coletor continua ligado a HTTPS durante troca de release; interrupções entram na fila local.
 
 ```sh
-cd /data/apps/stt-ai-usage/releases/20261130-collector-status
+cd /data/apps/stt-ai-usage/releases/20261130-claude-limits
 docker compose ps
 docker compose logs --tail 30 app
 docker compose restart app

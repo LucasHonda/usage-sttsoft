@@ -4,6 +4,9 @@ import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import
 import {Store,dayKey,dayStart} from '../apps/api/src/store.ts';
 import {createServer,hashPassword} from '../apps/api/src/server.ts';
 const event={id:'event',provider:'codex' as const,at:'2026-11-29T03:01:00.000Z',model:'gpt-test',input:100,output:10,cacheRead:50,cacheWrite:0,reasoning:4,total:110,source:'response' as const};
+test('Claude official statusline snapshots pass ingestion and appear in authenticated limits',async()=>{
+ const store=new Store(':memory:'),app=await createServer({store,passwordHash:hashPassword('test-password-123'),origin:'http://localhost',secure:false});const agent=store.createAgent('NOTEBOOK');const limit={provider:'claude',kind:'primary',at:new Date().toISOString(),percent:38,windowMinutes:300,resetsAt:new Date(Date.now()+7200000).toISOString(),source:'claude-statusline'};const r=await app.inject({method:'POST',url:'/v1/telemetry/batch',headers:{authorization:'Bearer '+agent.key},payload:{events:[],limits:[limit]}});assert.equal(r.statusCode,200);const cookie='usage_session='+store.createSession();const received=await app.inject({url:'/v1/usage/limits',headers:{cookie}});assert.equal(received.json()[0].source,'claude-statusline');assert.equal(received.json()[0].percent,38);await app.close();store.close();
+});
 test('UTC timestamps aggregate by Sao Paulo day and API cache is a subset',()=>{
  const store=new Store(':memory:');store.ingest('agent',[event,{...event,id:'yesterday',at:'2026-11-29T02:59:59.000Z'}],[]);
  const s=store.snapshot('today',new Date('2026-11-29T12:00:00Z'));
