@@ -91,10 +91,10 @@ Build alvo Chrome 79, com detecção de Wake Lock e suporte progressivo. A vers�
 
 ## Operação e recuperação
 
-NAS atual: `/data/apps/stt-ai-usage/releases/20261130-claude-limits`; banco compartilhado em `/data/apps/stt-ai-usage/data/usage.sqlite`; `.env` fica na release com modo 600. O coletor continua ligado a HTTPS durante troca de release; interrupções entram na fila local.
+NAS atual: `/data/apps/stt-ai-usage/releases/20261130-phone-layout`; banco compartilhado em `/data/apps/stt-ai-usage/data/usage.sqlite`; `.env` fica na release com modo 600. O coletor continua ligado a HTTPS durante troca de release; interrupções entram na fila local.
 
 ```sh
-cd /data/apps/stt-ai-usage/releases/20261130-claude-limits
+cd /data/apps/stt-ai-usage/releases/20261130-phone-layout
 docker compose ps
 docker compose logs --tail 30 app
 docker compose restart app

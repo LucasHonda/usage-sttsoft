@@ -67,3 +67,13 @@ O produtor filtra exclusivamente janelas, percentuais e resets, grava um sidecar
 Validação: 25 testes Node e 18 Playwright, typecheck/build; pacote ZIP de seis arquivos com allowlist e sem chave/histórico. Execução isolada do bundle testada com payload sintético, verificando filtro de privacidade, ativação/backup e desativação que preserva as outras preferências. Nenhum snapshot sintético foi enviado à produção. Revisão independente sem bloqueadores; instrução de remoção foi corrigida para desativar antes de apagar a pasta.
 
 Pendente humana: atualizar o pacote no notebook, executar o ativador, reabrir Claude Code e produzir uma resposta para obter os primeiros percentuais reais. Não considerar coleta real de limites do Pro validada antes disso. Release: `/data/apps/stt-ai-usage/releases/20261130-claude-limits`.
+
+## Correção do layout após foto do aparelho — 30/11/2026
+
+Usuário confirmou funcionamento dos limites Pro e enviou foto com textos sobrepostos. Causa reproduzida: as quatro janelas preenchidas ultrapassavam o rodapé em mais de 20px; mostradores centralizados podiam sair da área disponível. As linhas fracionárias abaixo de 1fr também deixavam espaço livre enquanto o gráfico era comprimido.
+
+Os mostradores agora têm linhas reservadas para título, anel, tokens, janela e coletor; SVG se ajusta ao espaço restante. Total diário tem grade interna e o histórico usa a altura efetivamente disponível. Em paisagem, cada janela apresenta renovação e percentual na mesma linha, e a atualização aparece uma vez por provedor; em retrato os detalhes por janela são preservados. Rodapé horizontal reduzido de 28 para 14px e uma única linha, conforme pedido; detalhes dos computadores ficam nas configurações. O eixo do gráfico ocupa 18px e o título redundante do histórico sai apenas em telas horizontais muito baixas.
+
+25 testes Node, build/typecheck e 22 Playwright passaram. Quatro testes novos usam emulação mobile DPR3 com ambos os provedores e quatro janelas: 840×280, 760×280, 720×260 e 840×360. Medem títulos, números, limites e rodapé, verificam barras visíveis e ausência de overflow; os testes anteriores só mediam parte dos blocos. A carga de precache de 22 navegadores frios atingiu o limite HTTP da fixture: limite ampliado apenas no servidor de testes, mantendo produção em 600/min. Revisão independente sem regressão importante.
+
+Release: `/data/apps/stt-ai-usage/releases/20261130-phone-layout`. A inspeção no aparelho físico requer recarregar a página depois da publicação.

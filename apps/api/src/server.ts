@@ -3,9 +3,9 @@ import {randomBytes,scryptSync,timingSafeEqual} from 'node:crypto';import {exist
 import {z} from 'zod';import {BatchSchema,HeartbeatSchema,SettingsSchema,type Period} from '../../../packages/contracts/src/index.ts';import {Store} from './store.ts';
 export function hashPassword(password:string){const salt=randomBytes(16).toString('hex');return salt+':'+scryptSync(password,salt,64).toString('hex');}
 function verify(password:string,encoded:string){try{const [salt,hex]=encoded.split(':');const expected=Buffer.from(hex,'hex'),actual=scryptSync(password,salt,64);return expected.length===actual.length&&timingSafeEqual(expected,actual);}catch{return false;}}
-export async function createServer(opts:{store:Store;passwordHash:string;origin:string;secure?:boolean;staticDir?:string;loginLimit?:number}){
+export async function createServer(opts:{store:Store;passwordHash:string;origin:string;secure?:boolean;staticDir?:string;loginLimit?:number;requestLimit?:number}){
  const {store}=opts;const app=Fastify({logger:false,bodyLimit:1024*1024,trustProxy:false});const updates=new EventEmitter();updates.setMaxListeners(100);
- await app.register(cookie);await app.register(rateLimit,{max:600,timeWindow:'1 minute'});
+ await app.register(cookie);await app.register(rateLimit,{max:opts.requestLimit??600,timeWindow:'1 minute'});
  const session=(req:any)=>store.validSession(req.cookies?.usage_session??'');
  app.addHook('onRequest',async(req,reply)=>{
   reply.header('Cache-Control','no-store').header('X-Content-Type-Options','nosniff').header('Referrer-Policy','no-referrer').header('X-Frame-Options','DENY');
